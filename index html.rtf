@@ -1,0 +1,923 @@
+{\rtf1\fbidis\ansi\ansicpg1252\deff0\nouicompat\deflang1033{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil\fcharset1 Segoe UI Emoji;}{\f2\fnil Calibri;}{\f3\fnil\fcharset163 Calibri;}{\f4\fnil\fcharset238 Calibri;}{\f5\fnil\fcharset1 Segoe UI Symbol;}{\f6\fnil\fcharset1 Segoe UI Symbol;}}
+{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\f0\fs22 <!DOCTYPE html>\par
+<html lang="vi">\par
+<head>\par
+<meta charset="UTF-8">\par
+<title>Lane Switch ULTIMATE+ STORM</title>\par
+<meta name="viewport" content="width=device-width,initial-scale=1">\par
+\par
+<style>\par
+\par
+body\{\par
+ margin:0;\par
+ overflow:hidden;\par
+ font-family:Arial;\par
+ background:#111827;\par
+\}\par
+\par
+canvas\{\par
+ display:block;\par
+\}\par
+\par
+.box\{\par
+ position:fixed;\par
+ background:#ffffffcc;\par
+ padding:8px 14px;\par
+ border-radius:14px;\par
+ font-weight:bold;\par
+ backdrop-filter:blur(6px);\par
+ font-size:13px;\par
+ z-index:15;\par
+\}\par
+\par
+#ui\{\par
+ top:8px;\par
+ left:50%;\par
+ transform:translateX(-50%);\par
+\}\par
+\par
+#menuBtn\{\par
+ top:8px;\par
+ left:8px;\par
+\}\par
+\par
+#rankBtn\{\par
+ top:8px;\par
+ right:8px;\par
+\}\par
+\par
+#nameBox\{\par
+ top:48px;\par
+ left:50%;\par
+ transform:translateX(-50%);\par
+\}\par
+\par
+#replayBtn\{\par
+ bottom:30px;\par
+ left:50%;\par
+ transform:translateX(-50%);\par
+ display:none;\par
+ cursor:pointer;\par
+\}\par
+\par
+.panel\{\par
+ position:fixed;\par
+ top:48px;\par
+ background:#ffffffdd;\par
+ border-radius:16px;\par
+ padding:10px;\par
+ display:none;\par
+ font-size:12px;\par
+ z-index:30;\par
+\}\par
+\par
+#menuPanel\{\par
+ left:8px;\par
+\}\par
+\par
+#rankPanel\{\par
+ right:8px;\par
+ width:260px;\par
+\}\par
+\par
+button\{\par
+ padding:10px 22px;\par
+ border:none;\par
+ border-radius:30px;\par
+ background:#222;\par
+ color:#fff;\par
+ font-weight:bold;\par
+ font-size:13px;\par
+ margin:4px;\par
+ cursor:pointer;\par
+ transition:.2s;\par
+\}\par
+\par
+button:hover\{\par
+ transform:scale(1.05);\par
+\}\par
+\par
+#lobby\{\par
+ position:fixed;\par
+ inset:0;\par
+ display:flex;\par
+ flex-direction:column;\par
+ align-items:center;\par
+ justify-content:center;\par
+ gap:18px;\par
+ z-index:20;\par
+ color:#fff;\par
+ text-align:center;\par
+ background:linear-gradient(120deg,#0b1d3a,#123c69,#1a5c7a);\par
+\}\par
+\par
+#lobby h1\{\par
+ font-size:52px;\par
+ margin:0;\par
+ text-shadow:0 0 20px #7dd3fc;\par
+\}\par
+\par
+#lobbyMode\{\par
+ color:#ffd27d;\par
+\}\par
+\par
+#lobby button\{\par
+ padding:14px 40px;\par
+ font-size:16px;\par
+ border-radius:40px;\par
+ background:linear-gradient(135deg,#ffd27d,#ffb703);\par
+ color:#3a2a00;\par
+\}\par
+\par
+.boostWarn\{\par
+ color:#ff4444;\par
+ font-weight:bold;\par
+ animation:blink .5s infinite;\par
+\}\par
+\par
+@keyframes blink\{\par
+ 50%\{\par
+  opacity:.3;\par
+ \}\par
+\}\par
+\par
+</style>\par
+</head>\par
+\par
+<body>\par
+\par
+<div id="lobby">\par
+\par
+ <h1>\f1\u-10180?\u-8407?\u-497?\f2  \f0 LANE SWITCH</h1>\par
+\par
+ <div>\par
+  Ch\f3\lang1066\u7871? \f4\'f0\f3\u7897?:\par
+  <span id="lobbyMode">NORMAL</span>\par
+ </div>\par
+\par
+ <button onclick="startGame()">\par
+\f2   \f5\u9654?\f2\lang1033  \f0 B\f3\lang1066\u7854?T \f4\'d0\f3\u7846?U\par
+ </button>\par
+\par
+</div>\par
+\par
+<div id="ui" class="box">\par
+\par
+ Score <span id="score">0</span> |\par
+ Speed <span id="spd">0</span> |\par
+\f2  \f1\u10084?\u-497?\f2\lang1033  \f0 <span id="reviveUI">0</span> |\par
+ <span id="mode">NORMAL</span>\par
+ |\par
+ <span id="boostUI"></span>\par
+\par
+</div>\par
+\par
+<div id="menuBtn" class="box" onclick="backToLobby()">\par
+\f2  \f5\u9776?\f2  \f0 MENU\par
+</div>\par
+\par
+<div id="rankBtn" class="box" onclick="toggle('rankPanel')">\par
+\f2  \f6\u-10180?\u-8250?\f2  \f0 RANK\par
+</div>\par
+\par
+<div id="nameBox" class="box">\par
+\par
+ T\'ean:\par
+ <input id="nameInput" placeholder="Nh\f3\lang1066\u7853?p 1 l\u7847?n">\par
+\par
+</div>\par
+\par
+<div id="replayBtn" class="box" onclick="replay()">\par
+\f2  \f6\u-10179?\u-8956?\f2\lang1033  \f0 CH\f4\u416?I L\f3\lang1066\u7840?I\par
+</div>\par
+\par
+<div id="menuPanel" class="panel">\par
+\par
+ <button onclick="setMode('NORMAL')">NORMAL</button>\par
+ <button onclick="setMode('HARD')">HARD</button>\par
+ <button onclick="setMode('SUPER')">SUPER</button>\par
+ <button onclick="setMode('MONSTER')">MONSTER</button>\par
+ <button onclick="setMode('EVOLUTION')">EVOLUTION+</button>\par
+ <button onclick="setMode('STORM')">STORM</button>\par
+\par
+ <hr>\par
+\par
+ <button onclick="resetModeRank()">\par
+\f2   \f6\u-10179?\u-8956?\f2\lang1033  \f0 RESET MODE\par
+ </button>\par
+\par
+</div>\par
+\par
+<div id="rankPanel" class="panel">\par
+ <div id="rankList"></div>\par
+</div>\par
+\par
+<canvas id="game"></canvas>\par
+\par
+<script>\par
+\par
+const c=document.getElementById("game");\par
+const x=c.getContext("2d");\par
+\par
+let lanes=[];\par
+\par
+function resize()\{\par
+\par
+ c.width=innerWidth;\par
+ c.height=innerHeight;\par
+\par
+ lanes=[\par
+  c.width/2-180,\par
+  c.width/2-60,\par
+  c.width/2+60,\par
+  c.width/2+180\par
+ ];\par
+\par
+\}\par
+\par
+window.onresize=resize;\par
+resize();\par
+\par
+let lane=1;\par
+let score=0;\par
+let speed=4;\par
+let spawn=0;\par
+let obs=[];\par
+\par
+let mode="NORMAL";\par
+let gameOver=false;\par
+let revive=0;\par
+let playing=false;\par
+\par
+const EVO_STEP=1000;\par
+const EVO_MAX=15;\par
+\par
+let evoLevel=0;\par
+let evoFlash=0;\par
+let shake=0;\par
+let evoNight=false;\par
+\par
+let stormFlash=0;\par
+let stormLane=-1;\par
+let stormTimer=0;\par
+let stormStayTimer=null;\par
+\par
+let stormBoostTimer=0;\par
+\par
+let rain=[];\par
+\par
+for(let i=0;i<120;i++)\{\par
+\par
+ rain.push(\{\par
+  x:Math.random()*innerWidth,\par
+  y:Math.random()*innerHeight,\par
+  s:8+Math.random()*10\par
+ \});\par
+\par
+\}\par
+\par
+let playerName=localStorage.getItem("playerName")||"";\par
+\par
+const nameInput=document.getElementById("nameInput");\par
+\par
+if(playerName)\{\par
+\par
+ nameInput.value=playerName;\par
+ nameInput.disabled=true;\par
+\par
+\}\par
+\par
+nameInput.onchange=()=>\{\par
+\par
+ if(!playerName&&nameInput.value.trim())\{\par
+\par
+  playerName=nameInput.value.trim();\par
+\par
+  localStorage.setItem("playerName",playerName);\par
+\par
+  nameInput.disabled=true;\par
+\par
+ \}\par
+\par
+\};\par
+\par
+function toggle(id)\{\par
+\par
+ ["menuPanel","rankPanel"].forEach(p=>\{\par
+\par
+  if(p!==id)\{\par
+   document.getElementById(p).style.display="none";\par
+  \}\par
+\par
+ \});\par
+\par
+ let el=document.getElementById(id);\par
+\par
+ el.style.display=\par
+ el.style.display==="block"\par
+ ?"none"\par
+ :"block";\par
+\par
+\}\par
+\par
+function startGame()\{\par
+\par
+ document.getElementById("lobby").style.display="none";\par
+ document.getElementById("menuPanel").style.display="none";\par
+\par
+ playing=true;\par
+\par
+ init();\par
+\par
+\}\par
+\par
+function backToLobby()\{\par
+\par
+ playing=false;\par
+ gameOver=false;\par
+\par
+ document.getElementById("lobby").style.display="flex";\par
+\par
+ document.getElementById("menuPanel").style.display="block";\par
+\par
+ document.getElementById("replayBtn").style.display="none";\par
+\par
+\}\par
+\par
+function setMode(m)\{\par
+\par
+ mode=m;\par
+\par
+ document.getElementById("mode").innerText=m;\par
+ document.getElementById("lobbyMode").innerText=m;\par
+\par
+ showRank();\par
+\par
+\}\par
+\par
+function reviveByMode()\{\par
+\par
+ return\{\par
+  NORMAL:2,\par
+  HARD:3,\par
+  SUPER:4,\par
+  MONSTER:5,\par
+  STORM:5,\par
+  EVOLUTION:6\par
+ \}[mode]||2;\par
+\par
+\}\par
+\par
+function init()\{\par
+\par
+ lane=1;\par
+ score=0;\par
+ speed=4;\par
+ spawn=0;\par
+ obs=[];\par
+\par
+ revive=reviveByMode();\par
+\par
+ evoLevel=0;\par
+ evoFlash=0;\par
+ shake=0;\par
+ evoNight=false;\par
+\par
+ stormFlash=0;\par
+ stormLane=-1;\par
+ stormTimer=0;\par
+ stormStayTimer=null;\par
+\par
+ stormBoostTimer=0;\par
+\par
+ gameOver=false;\par
+\par
+\}\par
+\par
+function replay()\{\par
+\par
+ playing=true;\par
+\par
+ init();\par
+\par
+ document.getElementById("replayBtn").style.display="none";\par
+\par
+\}\par
+\par
+function spawnObs()\{\par
+\par
+ obs.push(\{\par
+  lane:Math.floor(Math.random()*4),\par
+  y:-120,\par
+  h:60+Math.random()*100\par
+ \});\par
+\par
+\}\par
+\par
+function evoCheck()\{\par
+\par
+ if(mode!=="EVOLUTION")return;\par
+\par
+ let lvl=Math.min(EVO_MAX,Math.floor(score/EVO_STEP));\par
+\par
+ if(lvl>evoLevel)\{\par
+\par
+  evoLevel=lvl;\par
+\par
+  speed+=0.9;\par
+\par
+  if(lvl%2===0)\{\par
+   revive++;\par
+  \}\par
+\par
+  if(lvl>=6)\{\par
+   evoNight=true;\par
+  \}\par
+\par
+  evoFlash=40;\par
+  shake=28;\par
+\par
+ \}\par
+\par
+\}\par
+\par
+function update()\{\par
+\par
+ if(!playing||gameOver)return;\par
+\par
+ spawn++;\par
+\par
+ speed+=0.0018;\par
+\par
+ if(spawn>80)\{\par
+\par
+  spawnObs();\par
+  spawn=0;\par
+\par
+ \}\par
+\par
+ let moveSpeed=speed;\par
+\par
+ // BOOST X2 TRONG 30 GI\'c2Y\par
+ if(stormBoostTimer>0)\{\par
+\par
+  moveSpeed=speed*2;\par
+\par
+  stormBoostTimer--;\par
+\par
+ \}else\{\par
+\par
+  moveSpeed=speed;\par
+\par
+ \}\par
+\par
+ obs.forEach(o=>\{\par
+  o.y+=moveSpeed;\par
+ \});\par
+\par
+ obs=obs.filter(o=>o.y<c.height+120);\par
+\par
+ obs.forEach(o=>\{\par
+\par
+  if(\par
+   o.lane===lane &&\par
+   o.y+o.h>c.height-120 &&\par
+   o.y<c.height-80\par
+  )\{\par
+\par
+   if(revive>0)\{\par
+\par
+    revive--;\par
+    shake=20;\par
+\par
+    obs=[];\par
+\par
+   \}else\{\par
+\par
+    gameOver=true;\par
+\par
+    document.getElementById("replayBtn").style.display="block";\par
+\par
+    saveRank();\par
+\par
+   \}\par
+\par
+  \}\par
+\par
+ \});\par
+\par
+ // STORM MODE\par
+\par
+ if(mode==="STORM")\{\par
+\par
+  if(Math.random()<0.02)\{\par
+\par
+   stormFlash=12;\par
+   shake=20;\par
+\par
+  \}\par
+\par
+  // t\f3\lang1066\u7841?o lane s\f0\lang1033\'e9t\par
+\par
+  if(stormTimer<=0)\{\par
+\par
+   stormLane=Math.floor(Math.random()*4);\par
+\par
+   // ch\f3\lang1066\u7881? gi\u7919? 0.5s n\u7871?u player ko \f4\'f0\f3\u7913?ng\par
+   stormTimer=30;\par
+\par
+   stormStayTimer=null;\par
+\par
+  \}else\{\par
+\par
+   stormTimer--;\par
+\par
+  \}\par
+\par
+  // player \f4\'f0\f3\u7913?ng trong \f0\lang1033\'f4 s\'e9t\par
+\par
+  if(lane===stormLane)\{\par
+\par
+   // gi\f3\lang1066\u7919? th\f0\lang1033\'eam 0.5s\par
+   if(stormTimer<30)\{\par
+    stormTimer=30;\par
+   \}\par
+\par
+   if(stormStayTimer===null)\{\par
+\par
+    stormStayTimer=30;\par
+\par
+   \}else\{\par
+\par
+    stormStayTimer--;\par
+\par
+   \}\par
+\par
+   // qu\'e1 0.5s => d\'ednh s\'e9t\par
+\par
+   if(stormStayTimer<=0)\{\par
+\par
+    if(revive>0)\{\par
+\par
+     revive--;\par
+\par
+     shake=40;\par
+\par
+     // obstacle x2 trong 30 gi\'e2y\par
+     stormBoostTimer=1800;\par
+\par
+     // \f4\'f0\f3\lang1066\u7849?y player\par
+     if(lane<=1)\{\par
+      lane++;\par
+     \}else\{\par
+      lane--;\par
+     \}\par
+\par
+     obs=[];\par
+\par
+     stormStayTimer=null;\par
+\par
+     stormTimer=0;\par
+\par
+    \}else\{\par
+\par
+     gameOver=true;\par
+\par
+     document.getElementById("replayBtn").style.display="block";\par
+\par
+     saveRank();\par
+\par
+    \}\par
+\par
+   \}\par
+\par
+  \}else\{\par
+\par
+   // tho\f0\lang1033\'e1t \f4\'f0\u432?\f3\lang1066\u7907?c => lane quay v\u7873? b\f0\lang1033\'ecnh th\f4\u432?\f3\lang1066\u7901?ng\par
+   stormStayTimer=null;\par
+\par
+   if(stormTimer>30)\{\par
+    stormTimer=30;\par
+   \}\par
+\par
+  \}\par
+\par
+  // m\f4\u432?a\par
+\par
+  rain.forEach(r=>\{\par
+\par
+   r.y+=r.s*1.5;\par
+   r.x-=4;\par
+\par
+   if(r.y>c.height)\{\par
+\par
+    r.y=-20;\par
+    r.x=Math.random()*c.width;\par
+\par
+   \}\par
+\par
+  \});\par
+\par
+ \}\par
+\par
+ evoCheck();\par
+\par
+ score++;\par
+\par
+ document.getElementById("score").innerText=score;\par
+ document.getElementById("spd").innerText=moveSpeed.toFixed(1);\par
+ document.getElementById("reviveUI").innerText=revive;\par
+\par
+ // UI BOOST\par
+\par
+ if(stormBoostTimer>0)\{\par
+\par
+  document.getElementById("boostUI").innerHTML=\par
+  "<span class='boostWarn'>\f5\u9889?\f2\lang1033  \f0 X2 SPEED</span>";\par
+\par
+ \}else\{\par
+\par
+  document.getElementById("boostUI").innerHTML="";\par
+\par
+ \}\par
+\par
+\}\par
+\par
+function draw()\{\par
+\par
+ let dx=shake?(Math.random()*6-3):0;\par
+ let dy=shake?(Math.random()*6-3):0;\par
+\par
+ if(shake>0)\{\par
+  shake--;\par
+ \}\par
+\par
+ x.setTransform(1,0,0,1,dx,dy);\par
+\par
+ x.clearRect(-dx,-dy,c.width,c.height);\par
+\par
+ // n\f3\lang1066\u7873?n\par
+\par
+ if(mode==="NORMAL")\{\par
+  x.fillStyle="#0f172a";\par
+ \}else if(mode==="HARD")\{\par
+  x.fillStyle="#1f2937";\par
+ \}else if(mode==="SUPER")\{\par
+  x.fillStyle="#3b0764";\par
+ \}else if(mode==="MONSTER")\{\par
+  x.fillStyle="#3f0000";\par
+ \}\par
+\par
+ if(mode!=="STORM" && mode!=="EVOLUTION")\{\par
+  x.fillRect(0,0,c.width,c.height);\par
+ \}\par
+\par
+ // STORM\par
+\par
+ if(mode==="STORM")\{\par
+\par
+  x.fillStyle="#374151";\par
+  x.fillRect(0,0,c.width,c.height);\par
+\par
+  x.strokeStyle="rgba(255,255,255,0.25)";\par
+\par
+  rain.forEach(r=>\{\par
+\par
+   x.beginPath();\par
+   x.moveTo(r.x,r.y);\par
+   x.lineTo(r.x-4,r.y+14);\par
+   x.stroke();\par
+\par
+  \});\par
+\par
+  if(stormFlash>0)\{\par
+\par
+   stormFlash--;\par
+\par
+   x.fillStyle="rgba(255,255,255,0.35)";\par
+   x.fillRect(0,0,c.width,c.height);\par
+\par
+  \}\par
+\par
+ \}\par
+\par
+ // EVOLUTION\par
+\par
+ if(mode==="EVOLUTION")\{\par
+\par
+  if(evoNight)\{\par
+\par
+   x.fillStyle="#020617";\par
+   x.fillRect(0,0,c.width,c.height);\par
+\par
+  \}else\{\par
+\par
+   let g=x.createLinearGradient(0,0,c.width,c.height);\par
+\par
+   g.addColorStop(0,`hsl($\{(score/8)%360\},80%,55%)`);\par
+   g.addColorStop(1,`hsl($\{(score/5)%360\},90%,20%)`);\par
+\par
+   x.fillStyle=g;\par
+\par
+   x.fillRect(0,0,c.width,c.height);\par
+\par
+  \}\par
+\par
+ \}\par
+\par
+ // lanes\par
+\par
+ lanes.forEach((l,i)=>\{\par
+\par
+  if(mode==="STORM" && i===stormLane)\{\par
+\par
+   if(lane===stormLane)\{\par
+\par
+    if(Math.floor(stormStayTimer/5)%2===0)\{\par
+\par
+     x.fillStyle="rgba(255,0,0,0.8)";\par
+\par
+    \}else\{\par
+\par
+     x.fillStyle="rgba(255,255,255,0.8)";\par
+\par
+    \}\par
+\par
+   \}else\{\par
+\par
+    x.fillStyle="rgba(255,255,0,0.45)";\par
+\par
+   \}\par
+\par
+  \}else\{\par
+\par
+   x.fillStyle=evoNight?"#ffffff11":"#fff3";\par
+\par
+  \}\par
+\par
+  x.fillRect(l-40,0,80,c.height);\par
+\par
+ \});\par
+\par
+ // PLAYER\par
+\par
+ if(mode==="STORM")\{\par
+\par
+  x.fillStyle="#7dd3fc";\par
+\par
+  x.shadowBlur=25;\par
+  x.shadowColor="#7dd3fc";\par
+\par
+ \}else\{\par
+\par
+  x.fillStyle="#ff5252";\par
+\par
+ \}\par
+\par
+ x.beginPath();\par
+ x.arc(lanes[lane],c.height-100,20,0,Math.PI*2);\par
+ x.fill();\par
+\par
+ x.shadowBlur=0;\par
+\par
+ // obstacle\par
+\par
+ obs.forEach(o=>\{\par
+\par
+  let stormOffset=\par
+   mode==="STORM"\par
+   ?Math.sin(o.y*0.05)*25\par
+   :0;\par
+\par
+  if(mode==="STORM")\{\par
+   x.fillStyle="#e5e7eb";\par
+  \}else\{\par
+   x.fillStyle="#333";\par
+  \}\par
+\par
+  x.fillRect(\par
+   lanes[o.lane]-22+stormOffset,\par
+   o.y,\par
+   44,\par
+   o.h\par
+  );\par
+\par
+ \});\par
+\par
+ x.setTransform(1,0,0,1,0,0);\par
+\par
+\}\par
+\par
+function rankKey()\{\par
+ return"rank_"+mode;\par
+\}\par
+\par
+function saveRank()\{\par
+\par
+ if(!playerName)return;\par
+\par
+ let list=JSON.parse(localStorage.getItem(rankKey()))||[];\par
+\par
+ list.push(\{\par
+  name:playerName,\par
+  score\par
+ \});\par
+\par
+ list.sort((a,b)=>b.score-a.score);\par
+\par
+ localStorage.setItem(\par
+  rankKey(),\par
+  JSON.stringify(list.slice(0,10))\par
+ );\par
+\par
+ showRank();\par
+\par
+\}\par
+\par
+function showRank()\{\par
+\par
+ let list=JSON.parse(localStorage.getItem(rankKey()))||[];\par
+\par
+ document.getElementById("rankList").innerHTML=\par
+ "<b>"+mode+" LEADERBOARD</b><br>"+\par
+ (\par
+  list.map((r,i)=>`$\{i+1\}. $\{r.name\} - $\{r.score\}`).join("<br>")\par
+  ||"Ch\f4\u432?a c\f0\lang1033\'f3"\par
+ );\par
+\par
+\}\par
+\par
+function resetModeRank()\{\par
+\par
+ if(confirm("Reset rank "+mode+" ?"))\{\par
+\par
+  localStorage.removeItem(rankKey());\par
+\par
+  showRank();\par
+\par
+ \}\par
+\par
+\}\par
+\par
+c.onclick=(e)=>\{\par
+\par
+ if(!playing||gameOver)return;\par
+\par
+ let tapX=e.clientX;\par
+\par
+ if(tapX<c.width/2)\{\par
+\par
+  if(lane>0)\{\par
+   lane--;\par
+  \}\par
+\par
+ \}else\{\par
+\par
+  if(lane<3)\{\par
+   lane++;\par
+  \}\par
+\par
+ \}\par
+\par
+\}\par
+\par
+document.addEventListener("keydown",(e)=>\{\par
+\par
+ if(!playing||gameOver)return;\par
+\par
+ if(e.key==="ArrowLeft")\{\par
+\par
+  if(lane>0)\{\par
+   lane--;\par
+  \}\par
+\par
+ \}\par
+\par
+ if(e.key==="ArrowRight")\{\par
+\par
+  if(lane<3)\{\par
+   lane++;\par
+  \}\par
+\par
+ \}\par
+\par
+\});\par
+\par
+showRank();\par
+\par
+(function loop()\{\par
+\par
+ update();\par
+ draw();\par
+\par
+ requestAnimationFrame(loop);\par
+\par
+\})();\par
+\par
+</script>\par
+\par
+</body>\par
+</html>\par
+}
+ 
